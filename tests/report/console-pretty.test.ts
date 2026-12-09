@@ -51,7 +51,9 @@ describe("renderConsolePretty", () => {
       assert.ok(visibleWidth(lines[2] as string) <= width);
       assert.equal(lines[3], "");
       assert.ok(lines[2]!.endsWith(root.split("/").pop() as string), lines[2]);
-      assert.match(lines[2] as string, /…\//);
+      // The temp folder is long on macOS and short on Linux: expect the ellipsis only when the path does not fit.
+      if ([...`demo-skill  →  ${root}`].length > width) assert.match(lines[2] as string, /…\//);
+      else assert.ok(lines[2]!.endsWith(root), lines[2]);
     }
   });
   it("marks a blocker with a red cross and its practice id and title", () => {
