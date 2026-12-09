@@ -2,6 +2,7 @@ import type { CriterionRecord, Summary } from "../score/score.ts";
 import { describeSkipped } from "../loader/files.ts";
 import type { Strings } from "./strings.ts";
 import { t } from "./strings.ts";
+import { safeDeep } from "./term.ts";
 
 export interface ReportContext {
   version: string;
@@ -82,7 +83,9 @@ export function judgeLines(judge: NonNullable<Summary["judge"]>, strings: String
   return lines;
 }
 
-export function renderConsole(ctx: ReportContext, records: CriterionRecord[], summary: Summary, strings: Strings): string {
+export function renderConsole(rawCtx: ReportContext, rawRecords: CriterionRecord[], rawSummary: Summary, strings: Strings): string {
+  // Skill and model text must not reach the terminal with control characters in it.
+  const { ctx, records, summary } = safeDeep({ ctx: rawCtx, records: rawRecords, summary: rawSummary });
   const out: string[] = [];
   out.push(t(strings, "title", { version: ctx.version, revision: ctx.revision, profile: ctx.profile }));
   out.push(t(strings, "skill", { path: ctx.skillPath }), "");

@@ -19,10 +19,10 @@ or run it without installing:
 
     npx skill-scale ./path/to/my-skill
 
-From a release tarball (`skill-scale-0.5.0.tgz`, attached to the GitHub release). The `yaml` dependency is bundled, so this works with no network:
+From a release tarball (`skill-scale-0.5.1.tgz`, attached to the GitHub release). The `yaml` dependency is bundled, so this works with no network:
 
-    npm install -g ./skill-scale-0.5.0.tgz
-    npx ./skill-scale-0.5.0.tgz ./path/to/my-skill
+    npm install -g ./skill-scale-0.5.1.tgz
+    npx ./skill-scale-0.5.1.tgz ./path/to/my-skill
 
 From source:
 
@@ -47,12 +47,12 @@ From a source checkout, replace `skill-scale` with `node dist/bin.js`. The tool 
 
 ## Examples
 
-The outputs below come from real runs of version 0.5.0 (catalogue revision 5) on a public skill folder, copied to `./pr`. Only the `Skill:` path line is shortened.
+The outputs below come from real runs of version 0.5.1 (catalogue revision 5) on a public skill folder, copied to `./pr`. Only the `Skill:` path line is shortened.
 
 ### Console report (default)
 
     $ skill-scale ./pr
-    skill-scale 0.5.0 | catalogue r5 | profile claude-code
+    skill-scale 0.5.1 | catalogue r5 | profile claude-code
     Skill: ./pr
 
     Scored 12 of 123 practices (mechanical only). Not a full assessment: the judgement and live layers did not run.

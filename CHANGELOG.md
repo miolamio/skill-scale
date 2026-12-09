@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.1 — 2026-12-08
+
+### Changed
+- Terminal report lists lowest scores as a table, then cards with Why / Quote / Fix. The table gives score, practice, location and a one-line issue; each card repeats the practice with its location on the right, a dim `[stale]`-style tag instead of parenthesised title text, and labelled Why, Quote (judge findings only) and Fix rows.
+
+### Fixed
+- Console reports (terminal and plain) no longer pass control characters from a skill's files, file names or judge text to the terminal: escape, other C0 and C1 controls, DEL and bidi overrides are printed as `�`. Before, a crafted skill could set the window title, clear the screen or recolour the report. JSON and HTML keep the original text.
+
+### Unchanged
+- Output through a pipe, redirection or CI (for text without control characters), JSON, HTML, exit codes and scoring are untouched.
+
 ## 0.5.0 — 2026-11-17
 
 ### Changed

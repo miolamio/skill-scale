@@ -32,6 +32,19 @@ const ANSI = /\x1b\[[0-9;]*m/g;
 export const stripAnsi = (s: string): string => s.replace(ANSI, "");
 export const visibleWidth = (s: string): number => [...stripAnsi(s)].length;
 
+// eslint-disable-next-line no-control-regex
+const UNSAFE = /[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g;
+/** Text from a skill or a model, made safe to print: control and bidi-override characters become U+FFFD. Tab and newline stay. */
+export const safeText = (s: string): string => s.replace(UNSAFE, "\ufffd");
+
+/** A copy of plain data (objects, arrays, primitives) with every string value passed through safeText. */
+export function safeDeep<T>(value: T): T {
+  if (typeof value === "string") return safeText(value) as T;
+  if (Array.isArray(value)) return value.map(safeDeep) as T;
+  if (value !== null && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, safeDeep(v)])) as T;
+  return value;
+}
+
 /**
  * Wraps plain text at word boundaries. Every line is `indent` spaces plus text, except the first,
  * which starts with `first` when given (its visible width should not exceed `indent` by much; it

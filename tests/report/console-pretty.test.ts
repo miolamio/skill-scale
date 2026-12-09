@@ -63,7 +63,7 @@ describe("renderConsolePretty", () => {
     const { text } = render("README.md in the folder", "claude-code");
     assert.match(text, /\x1b\[32m✓ No blockers\x1b\[39m/);
   });
-  it("uses a red cross for a 0 and a yellow triangle for 1 or 2, then the finding and an arrow fix hint", () => {
+  it("uses a red cross for a 0 and a yellow triangle for 1 or 2, then a labelled Why and Fix", () => {
     const { text } = render("README.md in the folder", "claude-code", {}, (rs) => {
       const r = rs.find((x) => x.status === "scored" && x.score === 3 && !x.experimental);
       assert.ok(r);
@@ -71,7 +71,7 @@ describe("renderConsolePretty", () => {
     });
     assert.match(text, /\x1b\[31m✗ 0\x1b\[39m /);
     assert.match(text, /\x1b\[33m▲ 1\x1b\[39m /);
-    assert.match(stripAnsi(text), /\n {6}→ \S/);
+    assert.match(stripAnsi(text), /\n {4}Fix {4}\S/);
   });
   it("lists the same lowest-scoring ids, in the same order, as the plain report", async () => {
     const { renderConsole } = await import("../../src/report/console.ts");
@@ -82,7 +82,7 @@ describe("renderConsolePretty", () => {
     const ctx = { version: "1.2.3", revision: 4, profile: "portable", skillPath: skill.root };
     const ids = (s: string, re: RegExp): string[] => s.split("Lowest scores")[1]!.split("\n").flatMap((l) => (re.exec(l) ? [re.exec(l)![1]!] : []));
     const plainIds = ids(renderConsole(ctx, records, summary, STRINGS_EN), /^ {2}\d ([A-Z]+-\d+) /);
-    const prettyIds = ids(stripAnsi(renderConsolePretty({ ctx, records, summary, strings: STRINGS_EN }, { width: 80, home: "/x", color: true })), /^ {2}[✗▲] \d ([A-Z]+-\d+) /);
+    const prettyIds = ids(stripAnsi(renderConsolePretty({ ctx, records, summary, strings: STRINGS_EN }, { width: 80, home: "/x", color: true })), /^ {2}\d+ +[✗▲] \d +([A-Z]+-\d+) /);
     assert.ok(plainIds.length > 0);
     assert.deepEqual(prettyIds, plainIds);
   });

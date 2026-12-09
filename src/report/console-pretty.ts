@@ -1,8 +1,9 @@
 import { describeSkipped } from "../loader/files.ts";
 import type { ConsoleReport } from "./console.ts";
 import { judgeLines, layersText, markerFor, notFullText, selectLowest, where } from "./console.ts";
+import { lowestPretty } from "./lowest-pretty.ts";
 import { t } from "./strings.ts";
-import { bold, cyan, dim, ellipsizePath, green, red, visibleWidth, wrap, yellow } from "./term.ts";
+import { bold, cyan, dim, ellipsizePath, green, red, safeDeep, visibleWidth, wrap, yellow } from "./term.ts";
 
 export interface PrettyOptions {
   width: number;
@@ -15,7 +16,9 @@ const BAR_WIDTH = 15;
 
 /** Same facts and order as renderConsole, laid out for a terminal. */
 export function renderConsolePretty(report: ConsoleReport, opts: PrettyOptions): string {
-  const { ctx, records, summary, strings } = report;
+  // Skill and model text must not reach the terminal with control characters in it.
+  const { ctx, records, summary } = safeDeep({ ctx: report.ctx, records: report.records, summary: report.summary });
+  const strings = report.strings;
   const c = opts.color ?? true;
   const width = opts.width;
   const out: string[] = [];
@@ -101,14 +104,7 @@ export function renderConsolePretty(report: ConsoleReport, opts: PrettyOptions):
   const lowest = selectLowest(records);
   out.push("", bold(t(strings, "lowest"), c));
   if (lowest.length === 0) out.push(`  ${green(t(strings, "noLowest"), c)}`);
-  for (const r of lowest) {
-    const e = r.evidence[0];
-    const sign = (r.score ?? 0) < 1 ? red(`✗ ${r.score}`, c) : yellow(`▲ ${r.score}`, c);
-    block(`  ${sign} ${bold(r.id, c)} `, `${r.title}${marker(r.id)}${where(e?.file ?? null, e?.line ?? null)}`, 6);
-    if (e) block(" ".repeat(6), e.message, 6);
-    if (r.judge?.quote) block(" ".repeat(6), `"${r.judge.quote}"`, 6);
-    if (r.fix_hint) block(`${" ".repeat(6)}${dim("→", c)} `, r.fix_hint, 8);
-  }
+  if (lowest.length > 0) out.push(...lowestPretty(lowest, width, c));
 
   out.push("");
   const dimLines = (text: string): void => void out.push(...wrap(text, width, 0).map((l) => dim(l, c)));
